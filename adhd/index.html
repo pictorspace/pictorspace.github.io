@@ -168,7 +168,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:90}
 const KEY='pictorspace_focus_v1';
 const CUR={USD:'$',EUR:'€',GBP:'£',CAD:'C$',AUD:'A$',NZD:'NZ$',TRY:'₺',INR:'₹',JPY:'¥',CHF:'CHF ',SEK:'kr ',ZAR:'R',MXN:'MX$',BRL:'R$'};
 const CATS=[['🛒','Groceries'],['🍔','Eating out'],['☕','Coffee'],['🚗','Transport'],['🛍️','Shopping'],['🎮','Fun'],['💊','Health'],['🏠','Home'],['🎁','Gifts'],['📱','Subscriptions'],['🐶','Pets'],['✨','Other']];
-const TABS=[['today','🏠','Today'],['log','✏️','Log'],['bills','📅','Bills'],['pause','⏸️','Pause'],['jars','🫙','Jars'],['settings','⚙️','Settings']];
+const TABS=[['today','🏠','Today'],['log','✏️','Log'],['bills','📅','Bills'],['pause','⏸️','Pause'],['jars','💰','Jars'],['settings','⚙️','Settings']];
 const DAY=864e5;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -617,7 +617,7 @@ function pauseForm(){modal(`<h2>I want to buy…</h2><p class="mut">Add it to th
  <div class="two"><div><label class="l">What is it?</label><input class="f" id="pn" placeholder="New headphones"></div><div><label class="l">Price</label><input class="f" id="pa" type="number" min="0" step="0.01"></div></div>
  <label class="l">Wait for</label><div class="seg" id="ph">${[24,48,72,168].map((h,i)=>`<button class="${i===0?'on':''}" data-act="ph" data-h="${h}">${h===168?'1 week':h+'h'}</button>`).join('')}</div>
  <button class="btn wide" style="margin-top:16px" data-act="savePause">Start the pause ⏸️</button>`)}
-function jarForm(j){const isNew=!j;j=j||{n:'',e:'🫙',goal:'',have:0};modal(`<h2>${isNew?'New jar':esc(j.e)+' '+esc(j.n)}</h2>${isNew?'':`<p class="mut">${money(j.have)} of ${money(j.goal)}</p><label class="l">Add or take out</label><div class="two"><input class="f" id="jm" type="number" step="0.01" placeholder="Amount"><div style="display:flex;gap:8px"><button class="btn sm" style="flex:1" data-act="jarAdd" data-id="${j.id}" data-s="1">+ Add</button><button class="btn sm ghost" style="flex:1" data-act="jarAdd" data-id="${j.id}" data-s="-1">− Take</button></div></div><hr style="border:0;border-top:1px solid var(--line);margin:18px 0">`}
+function jarForm(j){const isNew=!j;j=j||{n:'',e:'💰',goal:'',have:0};modal(`<h2>${isNew?'New jar':esc(j.e)+' '+esc(j.n)}</h2>${isNew?'':`<p class="mut">${money(j.have)} of ${money(j.goal)}</p><label class="l">Add or take out</label><div class="two"><input class="f" id="jm" type="number" step="0.01" placeholder="Amount"><div style="display:flex;gap:8px"><button class="btn sm" style="flex:1" data-act="jarAdd" data-id="${j.id}" data-s="1">+ Add</button><button class="btn sm ghost" style="flex:1" data-act="jarAdd" data-id="${j.id}" data-s="-1">− Take</button></div></div><hr style="border:0;border-top:1px solid var(--line);margin:18px 0">`}
  <div class="two"><div><label class="l">Name</label><input class="f" id="jn" value="${esc(j.n)}" placeholder="Emergency fund"></div><div><label class="l">Emoji</label><input class="f" id="je" value="${esc(j.e)}" maxlength="4"></div></div>
  <label class="l">Goal</label><input class="f" id="jg" type="number" min="0" value="${j.goal}">
  <button class="btn wide ${isNew?'':'ghost'}" style="margin-top:16px" data-act="saveJar" data-id="${j.id||''}">${isNew?'Create jar':'Save changes'}</button>${isNew?'':`<button class="btn wide ghost" style="margin-top:10px;color:var(--bad)" data-act="delJar" data-id="${j.id}">Delete jar</button>`}`)}
@@ -660,8 +660,8 @@ document.addEventListener('click',e=>{
   case 'skip':{const p=S.pause.find(x=>x.id===id);S.pause=S.pause.filter(x=>x.id!==id);if(p)S.skipped.push({n:p.n,a:p.a,d:iso(today0())});confetti(120);addXP(20,'Skipped! '+money(p?p.a:0)+' saved');render();break}
   case 'addJar':jarForm();break;
   case 'jar':jarForm(S.jars.find(x=>x.id===id));break;
-  case 'jarAdd':{const j=S.jars.find(x=>x.id===id),m=+$('#jm').value*(+el.dataset.s);if(!m){toast('Type an amount');break}const was=j.have>=j.goal;j.have=Math.max(0,Math.round((j.have+m)*100)/100);save();close();render();if(m>0){if(!was&&j.have>=j.goal){confetti(200);addXP(30,j.n+' is full! 🎉')}else addXP(5,'Jar fed 🫙')}break}
-  case 'saveJar':{const n=$('#jn').value.trim(),g=+$('#jg').value,em=$('#je').value||'🫙';if(!n){toast('Name your jar');break}if(id)Object.assign(S.jars.find(x=>x.id===id),{n,goal:g,e:em});else S.jars.push({id:uid(),n,e:em,goal:g,have:0});save();close();render();break}
+  case 'jarAdd':{const j=S.jars.find(x=>x.id===id),m=+$('#jm').value*(+el.dataset.s);if(!m){toast('Type an amount');break}const was=j.have>=j.goal;j.have=Math.max(0,Math.round((j.have+m)*100)/100);save();close();render();if(m>0){if(!was&&j.have>=j.goal){confetti(200);addXP(30,j.n+' is full! 🎉')}else addXP(5,'Jar fed 💰')}break}
+  case 'saveJar':{const n=$('#jn').value.trim(),g=+$('#jg').value,em=$('#je').value||'💰';if(!n){toast('Name your jar');break}if(id)Object.assign(S.jars.find(x=>x.id===id),{n,goal:g,e:em});else S.jars.push({id:uid(),n,e:em,goal:g,have:0});save();close();render();break}
   case 'delJar':S.jars=S.jars.filter(x=>x.id!==id);save();close();render();break;
   case 'setSave':S.saveGoal=Math.max(0,+$('#saveGoal').value||0);save();render();toast('Saved ✓');break;
   case 'period':S.period=el.dataset.p;save();render();break;
