@@ -113,6 +113,7 @@ nav.bot{display:none}
 .mask.on{display:flex}
 .sheet{background:var(--card);border-radius:28px;padding:24px;width:100%;max-width:520px;max-height:92vh;overflow:auto;animation:up .25s ease}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheetback{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0 4px -8px;padding:0 12px 0 8px;border:0;background:none;color:inherit;font:600 15px inherit;font-family:inherit;cursor:pointer;border-radius:12px}
 .sheet h2{font-size:22px;font-weight:700;margin-bottom:4px}
 .sheet p.mut{color:var(--mut);font-size:14px;margin-bottom:10px}
 .steps{display:flex;gap:6px;margin:10px 0 16px}.steps i{flex:1;height:6px;border-radius:6px;background:var(--line)}.steps i.on{background:var(--acc)}
@@ -391,11 +392,18 @@ function render(){
  const v={today:vToday,log:vLog,bills:vBills,pause:vPause,jars:vJars,settings:vSettings}[tab]();
  $('#main').innerHTML=`<div class="banner demo"><div style="flex:1"><b>Free demo</b>Sample data. Tap anything, nothing is saved.</div><a class="btn sm" style="text-decoration:none;white-space:nowrap" href="${LISTING}" target="_blank" rel="noopener">Get the full app</a></div>`+v;
 }
-function go(t){tab=t;render();window.scrollTo({top:0,behavior:'smooth'})}
+function go(t){tab=t;render();syncBack();window.scrollTo({top:0,behavior:'smooth'})}
 
 /* ---------- modals ---------- */
-function modal(html,wide){$('#sheet').innerHTML=html;$('#sheet').style.maxWidth=wide?'780px':'';$('#mask').classList.add('on')}
-function close(){$('#mask').classList.remove('on')}
+function modal(html,wide){$('#sheet').innerHTML='<button type="button" class="sheetback" data-act="close">← Back</button>'+html;$('#sheet').scrollTop=0;$('#sheet').style.maxWidth=wide?'780px':'';$('#mask').classList.add('on');syncBack()}
+function close(){$('#mask').classList.remove('on');syncBack()}
+// phone back button: closes an open sheet first, then returns to Today, then leaves the app
+let backGuard=false,backBusy=false,backT=0;
+function syncBack(){clearTimeout(backT);backT=setTimeout(()=>{if(backBusy)return;const need=$('#mask').classList.contains('on')||tab!=='today';
+ try{if(need&&!backGuard){history.pushState({ps:1},'');backGuard=true}else if(!need&&backGuard){backBusy=true;history.back()}}catch(e){}},60)}
+window.addEventListener('popstate',()=>{if(backBusy){backBusy=false;backGuard=false;syncBack();return}
+ if(!backGuard)return;backGuard=false;
+ if($('#mask').classList.contains('on'))close();else if(tab!=='today')go('today');syncBack()});
 $('#mask').addEventListener('click',e=>{if(e.target.id==='mask')close()});
 function quick(){draft={a:'',c:draft.c||'Groceries',n:'',d:null};modal(`<h2>Log spending</h2><p class="mut">Pick a category, type the amount.</p><div id="qf">${logForm()}</div>`)}
 function billForm(b){b=b||{n:'',a:'',day:1,e:'🧾'};modal(`<h2>${b.id?'Edit bill':'Add a bill'}</h2><p class="mut">It repeats on the same day every month.</p>
