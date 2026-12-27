@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#FF5A3C"><title>My Budget</title>
+<style>*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#FFF6F0;color:#1C1B2E;font:16px/1.5 system-ui,sans-serif;padding:20px}
+main{max-width:380px;width:100%;background:#fff;border:1px solid #F3DDD2;border-radius:20px;padding:26px}h1{font-size:22px;margin:0 0 8px}p{margin:0 0 16px}
+label{font-weight:600;display:block;margin-bottom:6px}input{width:100%;font:600 17px ui-monospace,Consolas,monospace;padding:13px;border:2px solid #C9B4AA;border-radius:12px;text-transform:uppercase}
+button{width:100%;margin-top:12px;padding:14px;border:0;border-radius:12px;background:#C93A1E;color:#fff;font:600 16px system-ui,sans-serif}#e{color:#B3261E;font-weight:600;margin:12px 0 0}#e:empty{display:none}a{color:#B3341A}small{display:block;margin-top:18px}</style></head>
+<body><main id="w"><p style="margin:0">Opening your budget…</p></main>
+<main id="f" hidden><h1>Enter your app code</h1><p>It is in the Start Here PDF you downloaded from Etsy.</p>
+<form><label for="c">App code</label><input id="c" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"><button>Open my app</button><p id="e" role="alert"></p></form>
+<small>Don’t have it yet? <a href="/adhd-demo/">Try the free demo</a></small></main>
+<script>(()=>{const K='pictorspace_adhd_code',$=i=>document.getElementById(i),norm=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,'');
+const get=()=>{try{return localStorage.getItem(K)||''}catch(e){return ''}},set=v=>{try{localStorage.setItem(K,v)}catch(e){}};
+let file;async function unlock(code){
+ if(!file){const r=await fetch('app.bin');if(!r.ok)throw Error('net');file=new Uint8Array(await r.arrayBuffer())}
+ const raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:file.slice(0,16),iterations:200000},raw,{name:'AES-CBC',length:256},false,['decrypt']);
+ let t='';try{t=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-CBC',iv:file.slice(16,32)},key,file.slice(32)))}catch(e){}
+ return /^\s*<!doctype html/i.test(t)?t:''}
+function ask(m){$('w').hidden=true;$('f').hidden=false;$('e').textContent=m||''}
+async function go(code,typed){try{let t=await unlock(code);const saved=get();
+ if(!t&&!typed&&saved&&saved!==code){code=saved;t=await unlock(code)}
+ if(!t)return ask('That code did not work. Check it against your Start Here PDF.');
+ set(code);history.replaceState(null,'','#'+code.replace(/(.{4})(?=.)/g,'$1-'));document.open();document.write(t);document.close()}
+ catch(e){ask('Could not load the app. Check your internet connection and try again.')}}
+document.querySelector('form').onsubmit=e=>{e.preventDefault();const c=norm($('c').value);c?go(c,true):ask('Type the code first.')};
+const c=norm(location.hash)||get();c?go(c):ask()})()</script></body></html>
